@@ -19,11 +19,20 @@ public class RecipeResult
 {
     public string name;
     public int amount;
+    public string type;   // "item" or "equipment"
+    public string rarity; // "common", "uncommon", etc.
 }
 
 [Serializable]
 public class RecipeInputSlot
 {
-    public int slot;
-    public List<string> options;
+    public List<RecipeInput> options;
+}
+
+[Serializable]
+public class RecipeInput
+{
+    public string name;
+    public string type;
+    public string rarity;
 }

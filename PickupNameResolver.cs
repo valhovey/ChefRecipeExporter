@@ -1,27 +1,55 @@
 using RoR2;
-using UnityEngine;
 
 public static class PickupNameResolver
 {
-    public static string GetName(PickupIndex pickupIndex)
+    public static string GetDisplayName(PickupDef pickupDef)
     {
-        PickupDef pickupDef = PickupCatalog.GetPickupDef(pickupIndex);
         if (pickupDef == null) return "unknown";
 
         if (pickupDef.itemIndex != ItemIndex.None)
         {
-            ItemDef itemDef = ItemCatalog.GetItemDef(pickupDef.itemIndex);
-            if (itemDef != null && !string.IsNullOrEmpty(itemDef.nameToken))
+            var itemDef = ItemCatalog.GetItemDef(pickupDef.itemIndex);
+            if (itemDef != null) return Language.GetString(itemDef.nameToken);
+        }
+        else if (pickupDef.equipmentIndex != EquipmentIndex.None)
+        {
+            var equipDef = EquipmentCatalog.GetEquipmentDef(pickupDef.equipmentIndex);
+            if (equipDef != null) return Language.GetString(equipDef.nameToken);
+        }
+
+        return "unknown";
+    }
+
+    public static string GetType(PickupDef pickupDef)
+    {
+        if (pickupDef.itemIndex != ItemIndex.None) return "item";
+        if (pickupDef.equipmentIndex != EquipmentIndex.None) return "equipment";
+        return "unknown";
+    }
+
+    public static string GetRarity(PickupDef pickupDef)
+    {
+        if (pickupDef.itemIndex != ItemIndex.None)
+        {
+            var itemDef = ItemCatalog.GetItemDef(pickupDef.itemIndex);
+            if (itemDef != null)
             {
-                return Language.GetString(itemDef.nameToken);
+                switch (itemDef.tier)
+                {
+                    case ItemTier.Tier1: return "common";
+                    case ItemTier.Tier2: return "uncommon";
+                    case ItemTier.Tier3: return "rare";
+                    case ItemTier.Lunar: return "lunar";
+                    case ItemTier.Boss: return "boss";
+                }
             }
         }
         else if (pickupDef.equipmentIndex != EquipmentIndex.None)
         {
-            EquipmentDef equipDef = EquipmentCatalog.GetEquipmentDef(pickupDef.equipmentIndex);
-            if (equipDef != null && !string.IsNullOrEmpty(equipDef.nameToken))
+            var equipDef = EquipmentCatalog.GetEquipmentDef(pickupDef.equipmentIndex);
+            if (equipDef != null)
             {
-                return Language.GetString(equipDef.nameToken);
+                return equipDef.isLunar ? "lunar" : "equipment";
             }
         }
 

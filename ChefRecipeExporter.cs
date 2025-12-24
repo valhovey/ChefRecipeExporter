@@ -6,7 +6,6 @@ using System.IO;
 using System.Reflection;
 using UnityEngine;
 using System;
-using HarmonyLib; // for 0Harmony
 
 [BepInPlugin("com.valence.chefrecorded", "Chef Recipe Exporter", "1.0.0")]
 public class ChefRecipeExporter : BaseUnityPlugin
@@ -23,7 +22,6 @@ public class ChefRecipeExporter : BaseUnityPlugin
 
     private void OnLoadFinished()
     {
-        // Start polling coroutine
         StartCoroutine(PollForRecipes());
     }
 
@@ -34,17 +32,12 @@ public class ChefRecipeExporter : BaseUnityPlugin
 
         List<CraftableCatalog.RecipeEntry> allRecipes = null;
 
-        // Poll until allRecipes is populated
         while (allRecipes == null || allRecipes.Count == 0)
         {
             allRecipes = allRecipesField?.GetValue(null) as List<CraftableCatalog.RecipeEntry>;
-            if (allRecipes == null || allRecipes.Count == 0)
-            {
-                yield return null; // wait one frame
-            }
+            yield return null;
         }
 
-        // Now that allRecipes is ready, dump them
         DumpRecipes(allRecipes);
     }
 
@@ -57,12 +50,16 @@ public class ChefRecipeExporter : BaseUnityPlugin
 
         foreach (var recipeEntry in allRecipes)
         {
+            var resultPickup = PickupCatalog.GetPickupDef(recipeEntry.result);
+
             var recipeExport = new RecipeExport
             {
                 result = new RecipeResult
                 {
-                    name = PickupNameResolver.GetName(recipeEntry.result),
-                    amount = recipeEntry.amountToDrop
+                    name = PickupNameResolver.GetDisplayName(resultPickup),
+                    amount = recipeEntry.amountToDrop,
+                    type = PickupNameResolver.GetType(resultPickup),
+                    rarity = PickupNameResolver.GetRarity(resultPickup)
                 },
                 inputs = new List<RecipeInputSlot>()
             };
@@ -71,13 +68,18 @@ public class ChefRecipeExporter : BaseUnityPlugin
             {
                 var inputSlot = new RecipeInputSlot
                 {
-                    slot = slot.slotIndex,
-                    options = new List<string>()
+                    options = new List<RecipeInput>()
                 };
 
                 foreach (var pickup in slot.pickups)
                 {
-                    inputSlot.options.Add(PickupNameResolver.GetName(pickup));
+                    var pickupDef = PickupCatalog.GetPickupDef(pickup);
+                    inputSlot.options.Add(new RecipeInput
+                    {
+                        name = PickupNameResolver.GetDisplayName(pickupDef),
+                        type = PickupNameResolver.GetType(pickupDef),
+                        rarity = PickupNameResolver.GetRarity(pickupDef)
+                    });
                 }
 
                 recipeExport.inputs.Add(inputSlot);
